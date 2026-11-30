@@ -1137,6 +1137,7 @@ class ChatService(
                 additionalPrompt = additionalPrompt,
                 locale = Locale.getDefault().displayName,
                 midTurn = midTurn,
+                overrides = turn.settings.builtinPromptOverrides,
             ),
             logGroup = logGroup,
         )

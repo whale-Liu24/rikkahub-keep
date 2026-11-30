@@ -6,6 +6,7 @@ import me.rerere.bettertext.markdown.MarkdownDocument
 import me.rerere.bettertext.markdown.MarkdownInline
 import me.rerere.bettertext.markdown.MarkdownStreamParser
 import me.rerere.bettertext.markdown.parseMarkdown
+import me.rerere.rikkahub.data.ai.HomeBuiltinPromptsTest
 import me.rerere.rikkahub.data.ai.HomeHistoryReasoningTest
 import me.rerere.rikkahub.data.ai.HomeHttpLogStoreTest
 import org.junit.Assert.assertEquals
@@ -25,6 +26,12 @@ class HomeMarkdownNormalizerTest {
     @Test
     fun runHistoryReasoningRegressionTests() {
         val result = JUnitCore.runClasses(HomeHistoryReasoningTest::class.java)
+        assertTrue(result.failures.joinToString("\n") { it.trace }, result.wasSuccessful())
+    }
+
+    @Test
+    fun runBuiltinPromptRegressionTests() {
+        val result = JUnitCore.runClasses(HomeBuiltinPromptsTest::class.java)
         assertTrue(result.failures.joinToString("\n") { it.trace }, result.wasSuccessful())
     }
 

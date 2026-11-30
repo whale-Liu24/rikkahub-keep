@@ -417,7 +417,9 @@
 
 ---
 
-## 17. 阶段 8.2（#21）：OpenAI 兼容历史思考链回传三档控制（⏳ 待 #21 验收）
+## 17. 阶段 8.2（#21）：OpenAI 兼容历史思考链回传三档控制（✅ 已完成）
+
+- 提交 [`3a6a6b4`](https://github.com/whale-Liu24/rikkahub-keep/commit/3a6a6b498fc40157ba6f6a1686080fff2fc8d690)。[Run #21](https://github.com/whale-Liu24/rikkahub-keep/actions/runs/46176792181) 成功，工作流耗时 13m 26s，`build` 作业耗时 13m 21s。
 
 ### 改动摘要
 
@@ -445,14 +447,58 @@
 - [x] AI 模块通过独立 Kotlin 编译。新增回归及现有 AgentLoop、Chat Completions 消息测试共 43 项通过。
 - [x] 独立 JUnit 运行现有 CI 筛选入口，7 项通过，包含 13 项 HTTP 日志回归与 4 项思考回传回归。
 - [x] OpenAI 设置表单通过针对性 Compose 编译，英文、简体及繁体中文资源通过 AAPT2 编译与独立链接。
-- [ ] Run #21 通过现有 CI 单测闸门、正式签名构建、APK 校验和产物上传。完整 Gradle 构建待 CI 核验。
-- [ ] 覆盖安装 #20，核对旧供应商默认档及原先关闭的配置，验证三档选择在退出重启后保留。核对三套文案和深浅主题。
-- [ ] 在 DeepSeek、Kimi 等兼容供应商中核对普通多轮与同轮连续工具调用的出站 JSON。核对通知插入、审批恢复、压缩续接，以及工具正文、调用 ID 和结果的配对。
-- [ ] 按需核对 OpenRouter 与 Mistral 的思考格式，以及已有 Responses API、Claude、Gemini 的请求。复核阶段 7 与 8.1 的日志开关、脱敏、50 条持久化、来源及同轮分组。
+- [x] Run #21 通过现有 CI 单测闸门、签名预检、正式签名构建、APK 校验和产物上传。
+- [x] 按真机验收反馈，`CURRENT_TURN_ONLY` 下普通多轮历史助手消息不再携带 `reasoning_content`。
+- [x] 按真机验收反馈，当前活跃工具循环完整保留 `reasoning_content` 与工具调用、调用 ID 和结果的配对。
+- [x] 按真机验收反馈，输入显著瘦身，续轮正常命中缓存。
+- [ ] 旧供应商配置迁移、三档重启保留、三套文案与深浅主题待按需复核。
+- [ ] DeepSeek、OpenRouter、Mistral 等未实测供应商待按需复核。通知插入、审批恢复、压缩续接及 Responses API、Claude、Gemini 的协议待按需复核。
+- [ ] 阶段 7 与 8.1 的日志开关、脱敏、50 条持久化、来源及同轮分组待按需回归。
 
-### 后续排期
+---
 
-- [ ] 阶段 8.3：开放硬编码记忆与压缩内置提示词编辑入口。
+## 18. 阶段 8.3（#22）：开放硬编码记忆与压缩内置提示词编辑入口（⏳ 待 #22 验收）
+
+### 改动摘要
+
+- 「模型设置 → 提示词」新增中、繁、英三语的「记忆与压缩内置提示词」分组。五项分别编辑主对话记忆规则、共享记忆格式、后台整理主体、手动全库整理附加规则及上下文压缩模板。各项显示默认或已自定义，打开默认项即预填官方正文。保存空白或原样默认正文、点击恢复默认时均清空对应覆盖值。
+- 五项覆盖写入独立 DataStore JSON 字段。旧设置缺少该字段时采用五项默认值。保存后后续请求读取最新配置。
+- 主对话的记忆外壳、版本属性及记忆清单，整理输入的对话标签和全库整理的删除工具权限，压缩的语言、中途续写及本次附加指令继续由代码生成。空覆盖的默认输出与原始文本逐字节一致。
+- 新增 JVM 提示词回归，挂接现有 `HomeMarkdownNormalizerTest` CI 筛选入口。
+
+### 新增文件
+
+- `app/src/main/java/me/rerere/rikkahub/data/ai/prompts/HomeBuiltinPrompts.kt`
+- `app/src/test/java/me/rerere/rikkahub/data/ai/HomeBuiltinPromptsTest.kt`
+
+### 修改文件
+
+- `app/src/main/java/me/rerere/rikkahub/data/ai/ChatRequestFactory.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/ai/MemoryConsolidator.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/ai/prompts/MemoryPrompts.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/ai/prompts/CompressPrompt.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/datastore/Settings.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/datastore/SettingsFields.kt`
+- `app/src/main/java/me/rerere/rikkahub/data/datastore/PreferencesStore.kt`
+- `app/src/main/java/me/rerere/rikkahub/service/ChatService.kt`
+- `app/src/main/java/me/rerere/rikkahub/ui/pages/setting/SettingModelPromptPage.kt`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/res/values-zh/strings.xml`
+- `app/src/main/res/values-zh-rTW/strings.xml`
+- `app/src/test/java/me/rerere/rikkahub/ui/components/richtext/HomeMarkdownNormalizerTest.kt`
+- `docs/HOME_LOG.md`
+
+### 验收清单
+
+- [x] 独立 JVM 核验通过 13 项，包含 7 项新增回归、5 项既有记忆提示词测试、1 项与修改前默认输出的逐字节对照。
+- [x] 提示词设置页通过针对性 Kotlin / Compose 编译。新增 15 个字符串键在英文、简体和繁体中文下均通过 AAPT2 编译与链接。
+- [x] 本地 Gradle 的 GithubDebug Kotlin 编译、资源处理与现有 CI 筛选入口通过，入口报告 8 项通过。网页静态资源用现有复制脚本通过 Node 单独生成。
+- [ ] Run #22 通过现有 CI 单测闸门、签名预检、正式签名构建、APK 校验和产物上传。
+- [ ] 覆盖安装 #21，确认五项初始显示「默认」，点开预填官方正文。保存修改后核对状态与重启持久化，分别用空白、原样默认文本和「恢复默认」验证回退。
+- [ ] 在深炭灰暗色和浅色主题下，用简体、繁体和英文核对说明、状态、长文本滚动及键盘弹起时的编辑和保存。复核翻译、标题、建议和 OCR 四项原有操作。
+- [ ] 用合成会话核对主对话的两项规则替换、`<memory_system>`、`<profile>`、`<preferences>`、`<memory_listing>`、`<memory_format>` 与版本属性。
+- [ ] 用合成会话核对自动整理、手动全库整理、共享格式、`<conversation>`、`<recent_context>` 和 `<new_turns>`。核对仅全库整理具有删除工具。
+- [ ] 核对手动压缩、轮外自动压缩和中途压缩，确认语言、续写和本次补充指令在对应模式下保留。按需回归 #21 思考回传、HTTP 日志及前期真机验收项。
 
 ### 收尾待办
 

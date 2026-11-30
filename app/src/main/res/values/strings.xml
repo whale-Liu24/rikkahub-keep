@@ -1960,4 +1960,19 @@
   <string name="quick_start_card_desc">RikkaHub needs a model provider to chat. Follow the quick start to set up a provider and default model, or migrate your chat history from DeepSeek.</string>
   <string name="setting_page_quick_start">Quick Start</string>
   <string name="setting_page_quick_start_desc">Set up providers and models step by step, or migrate from DeepSeek</string>
+  <string name="setting_model_page_builtin_prompts">Built-in memory and compression prompts</string>
+  <string name="setting_model_page_builtin_structure">The app maintains the surrounding structure and tags.</string>
+  <string name="setting_model_page_builtin_default">Default</string>
+  <string name="setting_model_page_builtin_customized">Customized</string>
+  <string name="setting_model_page_builtin_memory_system">Memory use in chat</string>
+  <string name="setting_model_page_builtin_memory_system_desc">Guides when chat reads, applies, and writes memories.</string>
+  <string name="setting_model_page_builtin_memory_format">Shared memory format</string>
+  <string name="setting_model_page_builtin_memory_format_desc">Sets the file format and recording rules for chat and memory organization.</string>
+  <string name="setting_model_page_builtin_memory_organizer">Background memory organization</string>
+  <string name="setting_model_page_builtin_memory_organizer_desc">Guides automatic memory organization and its workflow.</string>
+  <string name="setting_model_page_builtin_memory_full_review">Full memory review</string>
+  <string name="setting_model_page_builtin_memory_full_review_desc">Adds rules when you manually organize the whole memory store.</string>
+  <string name="setting_model_page_builtin_compress">Context compression</string>
+  <string name="setting_model_page_builtin_compress_desc">Sets the summary template. The app adds language and per-run instructions.</string>
+  <string name="setting_model_page_builtin_restore_default">Restore default</string>
 </resources>

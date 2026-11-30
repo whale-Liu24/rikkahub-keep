@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import me.rerere.hugeicons.stroke.Idea01
 import me.rerere.hugeicons.stroke.ScanText
 import me.rerere.hugeicons.stroke.Translate
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.prompts.BuiltinPromptSlot
 import me.rerere.rikkahub.data.ai.prompts.DEFAULT_OCR_PROMPT
 import me.rerere.rikkahub.data.ai.prompts.DEFAULT_SUGGESTION_PROMPT
 import me.rerere.rikkahub.data.ai.prompts.DEFAULT_TITLE_PROMPT
@@ -53,6 +56,7 @@ import me.rerere.rikkahub.ui.components.ui.CardGroupScope
 internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPadding: PaddingValues) {
     // 正在编辑哪一项；编辑弹窗放在列表外面，CardGroup 里放不了
     var editing by remember { mutableStateOf<PromptSlot?>(null) }
+    var editingBuiltin by rememberSaveable { mutableStateOf<BuiltinPromptEditor?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -101,6 +105,60 @@ internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPaddin
                 }
             }
         }
+        item {
+            CardGroup(title = { Text(stringResource(R.string.setting_model_page_builtin_prompts)) }) {
+                BuiltinPromptEditor.entries.forEach { editor ->
+                    val customized = editor.slot.get(settings.builtinPromptOverrides).isNotBlank()
+                    item(
+                        onClick = if (settings.init) null else ({ editingBuiltin = editor }),
+                        headlineContent = { Text(stringResource(editor.title)) },
+                        supportingContent = {
+                            Column {
+                                Text(stringResource(editor.description))
+                                Text(stringResource(R.string.setting_model_page_builtin_structure))
+                            }
+                        },
+                        trailingContent = {
+                            Text(
+                                text = stringResource(
+                                    if (customized) R.string.setting_model_page_builtin_customized
+                                    else R.string.setting_model_page_builtin_default
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    editingBuiltin?.let { editor ->
+        val slot = editor.slot
+        var draft by rememberSaveable(editor) { mutableStateOf(slot.resolve(settings.builtinPromptOverrides)) }
+        fun persist(text: String) {
+            vm.updateSettings { latest ->
+                latest.copy(builtinPromptOverrides = slot.save(latest.builtinPromptOverrides, text))
+            }
+        }
+        PromptEditSheet(
+            title = stringResource(editor.title),
+            description = stringResource(editor.description) + "\n" +
+                stringResource(R.string.setting_model_page_builtin_structure),
+            value = draft,
+            onValueChange = { draft = it },
+            onReset = {
+                draft = slot.defaultText
+                persist("")
+            },
+            onDismiss = { editingBuiltin = null },
+            resetLabel = R.string.setting_model_page_builtin_restore_default,
+            onSave = {
+                persist(draft)
+                editingBuiltin = null
+            },
+        )
     }
 
     editing?.let { slot ->
@@ -113,6 +171,38 @@ internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPaddin
             onDismiss = { editing = null },
         )
     }
+}
+
+private enum class BuiltinPromptEditor(
+    val slot: BuiltinPromptSlot,
+    @param:StringRes val title: Int,
+    @param:StringRes val description: Int,
+) {
+    MEMORY_SYSTEM(
+        BuiltinPromptSlot.MEMORY_SYSTEM_RULES,
+        R.string.setting_model_page_builtin_memory_system,
+        R.string.setting_model_page_builtin_memory_system_desc,
+    ),
+    MEMORY_FORMAT(
+        BuiltinPromptSlot.MEMORY_FORMAT_RULES,
+        R.string.setting_model_page_builtin_memory_format,
+        R.string.setting_model_page_builtin_memory_format_desc,
+    ),
+    MEMORY_ORGANIZER(
+        BuiltinPromptSlot.MEMORY_ORGANIZER_PROMPT,
+        R.string.setting_model_page_builtin_memory_organizer,
+        R.string.setting_model_page_builtin_memory_organizer_desc,
+    ),
+    MEMORY_FULL_REVIEW(
+        BuiltinPromptSlot.MEMORY_FULL_REVIEW_ADDENDUM,
+        R.string.setting_model_page_builtin_memory_full_review,
+        R.string.setting_model_page_builtin_memory_full_review_desc,
+    ),
+    COMPRESS(
+        BuiltinPromptSlot.COMPRESS_PROMPT,
+        R.string.setting_model_page_builtin_compress,
+        R.string.setting_model_page_builtin_compress_desc,
+    ),
 }
 
 // 可以自定义提示词的几项功能
@@ -201,6 +291,8 @@ private fun PromptEditSheet(
     onValueChange: (String) -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit,
+    @StringRes resetLabel: Int = R.string.setting_model_page_reset_to_default,
+    onSave: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -235,11 +327,15 @@ private fun PromptEditSheet(
                     .weight(1f, fill = false),
                 maxLines = 15,
             )
-            TextButton(
-                onClick = onReset,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.setting_model_page_reset_to_default))
+            Row(modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = onReset) {
+                    Text(stringResource(resetLabel))
+                }
+                if (onSave != null) {
+                    TextButton(onClick = onSave) {
+                        Text(stringResource(R.string.common_save))
+                    }
+                }
             }
         }
     }
